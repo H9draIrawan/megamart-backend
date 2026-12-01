@@ -1,5 +1,12 @@
 import Joi from "joi";
 
+const filterSchema = Joi.object({
+	username: Joi.string().trim().allow("").optional(),
+	email: Joi.string().trim().allow("").optional(),
+	page: Joi.number().min(1).default(1),
+	limit: Joi.number().min(10).max(50).default(10),
+});
+
 const createUserSchema = Joi.object({
 	username: Joi.string().trim().min(4).max(16).required(),
 	email: Joi.string().trim().email().required(),
@@ -19,4 +26,4 @@ const createUserSchema = Joi.object({
 	role: Joi.string().trim().valid("admin", "customer").required(),
 });
 
-export { createUserSchema };
+export default { filterSchema, createUserSchema };
