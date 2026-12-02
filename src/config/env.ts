@@ -18,7 +18,7 @@ export const env = {
 	merchantId: getEnv("MERCHANT_ID"),
 	serverKey: getEnv("SERVER_KEY"),
 	clientKey: getEnv("CLIENT_KEY"),
-	nodeEnv: getEnv("NODE_ENV"),
+	node: getEnv("NODE"),
 	smtpHost: getEnv("SMTP_HOST"),
 	smtpPort: getEnv("SMTP_PORT"),
 	smtpSecure: getEnv("SMTP_SECURE"),

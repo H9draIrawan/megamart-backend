@@ -1,8 +1,8 @@
 import express from "express";
 import controller from "../controllers/user.controller.js";
 import validator from "../middlewares/validator.middleware.js";
-import schema from "../validators/user.validator.js";
 import upload from "../utils/multer.js";
+import schema from "../validators/user.validator.js";
 
 const route = express.Router();
 

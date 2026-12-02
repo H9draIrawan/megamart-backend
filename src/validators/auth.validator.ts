@@ -17,4 +17,4 @@ const loginSchema = Joi.object({
 	rememberMe: Joi.boolean().required(),
 });
 
-export { registerSchema, loginSchema };
+export default { registerSchema, loginSchema };
