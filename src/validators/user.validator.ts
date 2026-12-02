@@ -7,7 +7,11 @@ const filterSchema = Joi.object({
 	limit: Joi.number().min(10).max(50).default(10),
 });
 
-const createUserSchema = Joi.object({
+const getSchema = Joi.object({
+	id: Joi.string().required(),
+});
+
+const createSchema = Joi.object({
 	username: Joi.string().trim().min(4).max(16).required(),
 	email: Joi.string().trim().email().required(),
 	password: Joi.string()
@@ -26,4 +30,29 @@ const createUserSchema = Joi.object({
 	role: Joi.string().trim().valid("admin", "customer").required(),
 });
 
-export default { filterSchema, createUserSchema };
+const updateSchema = Joi.object({
+	id: Joi.string().required(),
+	username: Joi.string().trim().min(4).max(16).optional(),
+	email: Joi.string().trim().email().optional(),
+	password: Joi.string()
+		.min(8)
+		.pattern(
+			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
+		)
+		.optional(),
+	phone: Joi.string()
+		.trim()
+		.pattern(/^[0-9+\-\s()]+$/)
+		.min(8)
+		.max(15)
+		.optional(),
+	address: Joi.string().trim().optional(),
+	role: Joi.string().trim().valid("admin", "customer").optional(),
+});
+
+const deleteSchema = Joi.object({
+	id: Joi.string().required(),
+	mode: Joi.string().trim().valid("soft", "hard").required(),
+});
+
+export default { filterSchema, getSchema, createSchema, updateSchema, deleteSchema };

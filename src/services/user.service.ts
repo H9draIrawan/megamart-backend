@@ -1,15 +1,20 @@
 import User from "../models/user.model.js";
 import bcrypt from "bcrypt";
+import { HttpError } from "../utils/http-error.js";
 
-const getAll = async ({
-	filter,
-	page,
-	limit,
-}: {
-	filter: Record<string, unknown>;
-	page: number;
-	limit: number;
-}) => {
+const getAll = async (value: Record<string, unknown>) => {
+	const page: number = Number(value?.page ?? 1);
+	const limit: number = Number(value?.limit ?? 10);
+
+	const filter: Record<string, unknown> = {
+		$or: [
+			value.username && {
+				username: { $regex: value?.username, $options: "i" },
+			},
+			value.email && { email: { $regex: value?.email, $options: "i" } },
+		].filter(Boolean),
+	};
+
 	const [users, totalCount] = await Promise.all([
 		User.find(filter)
 			.select("-password")
@@ -21,39 +26,83 @@ const getAll = async ({
 
 	return {
 		data: users,
-		page,
-		limit,
+		page: page,
+		limit: limit,
 		totalCount,
 		totalPages: Math.ceil(totalCount / limit),
 	};
 };
 
 const getById = async (id: string) => {
-	return User.findById(id).select("-password").exec();
+	const user = await User.findById(id).select("-password").exec();
+	if (!user) {
+		throw new HttpError(404, "User not found");
+	}
+	return user;
 };
 
-const create = async (data: any) => {
-	const password = await bcrypt.hash(data.password, 10);
+const create = async (data: Record<string, unknown>) => {
+	const password = bcrypt.hashSync(String(data.password), 10);
 	return User.create({ ...data, password });
 };
 
-const update = async (id: string, data: any) => {
+const update = async (id: string, data: Record<string, unknown>) => {
 	const updateData = { ...data };
 
 	if (data.password) {
-		updateData.password = await bcrypt.hash(data.password, 10);
+		updateData.password = bcrypt.hashSync(String(data.password), 10);
 	}
 
-	return User.findByIdAndUpdate(id, updateData, {
+	const updatedUser = await User.findByIdAndUpdate(id, updateData, {
 		new: true,
 		runValidators: true,
 	})
 		.select("-password")
 		.exec();
+
+	if (!updatedUser) {
+		throw new HttpError(404, "User not found");
+	}
+
+	return updatedUser;
 };
 
-const remove = async (id: string) => {
-	return User.findByIdAndDelete(id).select("-password").exec();
+const remove = async (id: string, mode: string) => {
+	if (mode === "soft") {
+		const deletedUser = await User.findOneAndUpdate(
+			{ _id: id, status: { $ne: "deleted" } },
+			{
+				status: "deleted",
+			},
+			{
+				new: true,
+				runValidators: true,
+			},
+		)
+			.select("-password")
+			.exec();
+
+		if (deletedUser) {
+			return deletedUser;
+		}
+
+		const existingUser = await User.findById(id).select("status").exec();
+		if (existingUser?.status === "deleted") {
+			throw new HttpError(409, "User already deleted");
+		}
+
+		throw new HttpError(404, "User not found");
+	}
+
+	const deletedUser = await User.findByIdAndDelete(id)
+		.select("-password")
+		.exec();
+
+	if (!deletedUser) {
+		throw new HttpError(404, "User not found");
+	}
+
+	return deletedUser;
 };
 
 export default {

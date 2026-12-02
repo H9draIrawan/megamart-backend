@@ -1,37 +1,54 @@
 import type { Request, Response } from "express";
 import service from "../services/user.service.js";
+import { HttpError } from "../utils/http-error.js";
 
-const createUser = async () => {};
-
-const getAllUser = async (req: Request, res: Response) => {
+const createUser = async (req: Request, res: Response) => {
 	try {
-		const { username, email, page, limit } = res.locals.value;
-
-		const filter = {
-			$or: [
-				username && { username: { $regex: username, $options: "i" } },
-				email && { email: { $regex: email, $options: "i" } },
-			].filter(Boolean),
-		};
-
-		const result = await service.getAll({
-			filter,
-			page,
-			limit,
-		});
-		return res.status(200).json(result);
+		const value = res.locals.value;
+		const result = await service.create(value);
+		return res.status(201).json({ message: "Success", data: result });
 	} catch (error) {
-		console.log(error);
-		return res.status(500).send({
-			message: "Internal server error",
-		});
+		return HttpError.send(res, error);
 	}
 };
 
-const getUser = async () => {};
+const getAllUser = async (req: Request, res: Response) => {
+	try {
+		const value = res.locals.value;
+		const result = await service.getAll(value);
+		return res.status(200).json({ message: "Success", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
 
-const updateUser = async () => {};
+const getUser = async (req: Request, res: Response) => {
+	try {
+		const result = await service.getById(res.locals.value.id);
+		return res.status(200).json(result);
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
 
-const deleteUser = async () => {};
+const updateUser = async (req: Request, res: Response) => {
+	try {
+		const value = res.locals.value;
+		const result = await service.update(value.id, value);
+		return res.status(200).json({ message: "Success", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
+const deleteUser = async (req: Request, res: Response) => {
+	try {
+		const value = res.locals.value;
+		const result = await service.remove(value.id, value.mode);
+		return res.status(200).json({ message: "Success", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
 
 export default { createUser, getAllUser, getUser, updateUser, deleteUser };

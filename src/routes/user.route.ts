@@ -6,5 +6,9 @@ import schema from "../validators/user.validator.js";
 const route = express.Router();
 
 route.get("/", validator(schema.filterSchema), controller.getAllUser);
+route.get("/:id", validator(schema.getSchema), controller.getUser);
+route.post("/", validator(schema.createSchema), controller.createUser);
+route.put("/", validator(schema.updateSchema), controller.updateUser);
+route.delete("/", validator(schema.deleteSchema), controller.deleteUser);
 
 export default route;
