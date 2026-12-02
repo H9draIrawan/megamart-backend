@@ -2,12 +2,18 @@ import express from "express";
 import controller from "../controllers/user.controller.js";
 import validator from "../middlewares/validator.middleware.js";
 import schema from "../validators/user.validator.js";
+import upload from "../utils/multer.js";
 
 const route = express.Router();
 
-route.get("/", validator(schema.filterSchema), controller.getAllUser);
+route.get("/", validator(schema.filterSchema), controller.getAllUsers);
 route.get("/:id", validator(schema.getSchema), controller.getUser);
-route.post("/", validator(schema.createSchema), controller.createUser);
+route.post(
+	"/",
+	validator(schema.createSchema),
+	upload.single("avatar"),
+	controller.createUser,
+);
 route.put("/", validator(schema.updateSchema), controller.updateUser);
 route.delete("/", validator(schema.deleteSchema), controller.deleteUser);
 

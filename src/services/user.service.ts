@@ -35,15 +35,15 @@ const getAll = async (value: Record<string, unknown>) => {
 
 const getById = async (id: string) => {
 	const user = await User.findById(id).select("-password").exec();
-	if (!user) {
-		throw new HttpError(404, "User not found");
-	}
+	if (!user) throw new HttpError(404, "User not found");
 	return user;
 };
 
 const create = async (data: Record<string, unknown>) => {
 	const password = bcrypt.hashSync(String(data.password), 10);
-	return User.create({ ...data, password });
+	const createdUser = await User.create({ ...data, password });
+	if (!createdUser) throw new HttpError(400, "User create fail");
+	return createdUser.toObject();
 };
 
 const update = async (id: string, data: Record<string, unknown>) => {
@@ -69,7 +69,7 @@ const update = async (id: string, data: Record<string, unknown>) => {
 
 const remove = async (id: string, mode: string) => {
 	if (mode === "soft") {
-		const deletedUser = await User.findOneAndUpdate(
+		const deleteUser = await User.findOneAndUpdate(
 			{ _id: id, status: { $ne: "deleted" } },
 			{
 				status: "deleted",
@@ -82,8 +82,8 @@ const remove = async (id: string, mode: string) => {
 			.select("-password")
 			.exec();
 
-		if (deletedUser) {
-			return deletedUser;
+		if (deleteUser) {
+			return deleteUser;
 		}
 
 		const existingUser = await User.findById(id).select("status").exec();

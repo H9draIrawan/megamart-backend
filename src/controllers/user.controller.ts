@@ -4,7 +4,7 @@ import { HttpError } from "../utils/http-error.js";
 
 const createUser = async (req: Request, res: Response) => {
 	try {
-		const value = res.locals.value;
+		const value = { ...res.locals.value, avatar: req.file };
 		const result = await service.create(value);
 		return res.status(201).json({ message: "Success", data: result });
 	} catch (error) {
@@ -12,7 +12,7 @@ const createUser = async (req: Request, res: Response) => {
 	}
 };
 
-const getAllUser = async (req: Request, res: Response) => {
+const getAllUsers = async (_req: Request, res: Response) => {
 	try {
 		const value = res.locals.value;
 		const result = await service.getAll(value);
@@ -22,7 +22,7 @@ const getAllUser = async (req: Request, res: Response) => {
 	}
 };
 
-const getUser = async (req: Request, res: Response) => {
+const getUser = async (_req: Request, res: Response) => {
 	try {
 		const result = await service.getById(res.locals.value.id);
 		return res.status(200).json(result);
@@ -31,7 +31,7 @@ const getUser = async (req: Request, res: Response) => {
 	}
 };
 
-const updateUser = async (req: Request, res: Response) => {
+const updateUser = async (_req: Request, res: Response) => {
 	try {
 		const value = res.locals.value;
 		const result = await service.update(value.id, value);
@@ -41,7 +41,7 @@ const updateUser = async (req: Request, res: Response) => {
 	}
 };
 
-const deleteUser = async (req: Request, res: Response) => {
+const deleteUser = async (_req: Request, res: Response) => {
 	try {
 		const value = res.locals.value;
 		const result = await service.remove(value.id, value.mode);
@@ -51,4 +51,4 @@ const deleteUser = async (req: Request, res: Response) => {
 	}
 };
 
-export default { createUser, getAllUser, getUser, updateUser, deleteUser };
+export default { createUser, getAllUsers, getUser, updateUser, deleteUser };
