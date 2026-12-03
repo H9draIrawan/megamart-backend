@@ -39,8 +39,14 @@ const logout = async (req: Request, res: Response) => {
 	}
 };
 
+const resendOtp = async (req: Request, res: Response) => {};
+
+const verifyOtp = async (req: Request, res: Response) => {};
+
 export default {
 	register,
 	login,
 	logout,
+	resendOtp,
+	verifyOtp,
 };

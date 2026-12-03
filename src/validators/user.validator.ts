@@ -14,12 +14,7 @@ const getSchema = Joi.object({
 const createSchema = Joi.object({
 	username: Joi.string().trim().min(4).max(16).required(),
 	email: Joi.string().trim().email().required(),
-	password: Joi.string()
-		.min(8)
-		.pattern(
-			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
-		)
-		.required(),
+	password: Joi.string().min(8).required(),
 	role: Joi.string().trim().valid("admin", "customer").required(),
 });
 
@@ -27,12 +22,7 @@ const updateSchema = Joi.object({
 	id: Joi.string().trim().required(),
 	username: Joi.string().trim().min(4).max(16).optional(),
 	email: Joi.string().trim().email().optional(),
-	password: Joi.string()
-		.min(8)
-		.pattern(
-			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
-		)
-		.optional(),
+	password: Joi.string().min(8).optional(),
 	phone: Joi.string()
 		.trim()
 		.pattern(/^[0-9+\-\s()]+$/)

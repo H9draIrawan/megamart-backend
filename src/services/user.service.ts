@@ -40,6 +40,12 @@ const getById = async (id: string) => {
 };
 
 const create = async (data: Record<string, unknown>) => {
+	const existingUser = await User.findOne({
+		$or: [{ username: String(data.username) }, { email: String(data.email) }],
+	});
+
+	if (existingUser) throw new HttpError(400, "User already exist");
+
 	const password = bcrypt.hashSync(String(data.password), 10);
 	const createdUser = await User.create({ ...data, password });
 	if (!createdUser) throw new HttpError(400, "User failed");

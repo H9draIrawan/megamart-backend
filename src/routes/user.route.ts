@@ -14,7 +14,7 @@ route.post(
 	upload.single("avatar"),
 	controller.createUser,
 );
-route.put("/", validator(schema.updateSchema), controller.updateUser);
-route.delete("/", validator(schema.deleteSchema), controller.deleteUser);
+route.put("/:id", validator(schema.updateSchema), controller.updateUser);
+route.delete("/:id", validator(schema.deleteSchema), controller.deleteUser);
 
 export default route;

@@ -13,6 +13,6 @@ route.put(
 	validator(schema.updateSchema),
 	controller.notificationOrder,
 );
-route.put("/", validator(schema.updateSchema), controller.updateOrder);
+route.put("/:id", validator(schema.updateSchema), controller.updateOrder);
 
 export default route;

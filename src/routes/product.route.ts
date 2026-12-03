@@ -8,7 +8,7 @@ const route = express.Router();
 route.get("/", validator(schema.filterSchema), controller.getAllProducts);
 route.get("/:id", validator(schema.getSchema), controller.getProduct);
 route.post("/", validator(schema.createSchema), controller.createProduct);
-route.put("/", validator(schema.updateSchema), controller.updateProduct);
-route.delete("/", validator(schema.deleteSchema), controller.deleteProduct);
+route.put("/:id", validator(schema.updateSchema), controller.updateProduct);
+route.delete("/:id", validator(schema.deleteSchema), controller.deleteProduct);
 
 export default route;

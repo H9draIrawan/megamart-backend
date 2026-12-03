@@ -19,6 +19,6 @@ export class HttpError extends Error {
 		const status = err?.statusCode ?? err?.status ?? 500;
 		const message = err?.message || "Internal server error";
 
-		return res.status(status).json({ code: status, message });
+		return res.status(status).json({ message });
 	}
 }

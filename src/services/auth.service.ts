@@ -38,6 +38,11 @@ const login = async (data: Record<string, unknown>) => {
 	const hashing = bcrypt.compareSync(String(data.password), user.password);
 	if (!hashing) throw new HttpError(400, "Password not match");
 
+	if (user.status === "pending") throw new HttpError(400, "User not active");
+	if (user.status === "suspended")
+		throw new HttpError(400, "User is suspended");
+	if (user.status === "deleted") throw new HttpError(400, "User deleted");
+
 	return {
 		sub: user._id,
 		email: user.email,
