@@ -4,6 +4,11 @@ import { HttpError } from "../utils/http-error.js";
 
 const createProduct = async (_req: Request, res: Response) => {
 	try {
+		const value = res.locals.value;
+		const result = await service.create(value);
+		return res
+			.status(201)
+			.json({ message: "Success create product", data: result });
 	} catch (error) {
 		return HttpError.send(res, error);
 	}
@@ -11,6 +16,11 @@ const createProduct = async (_req: Request, res: Response) => {
 
 const getAllProducts = async (_req: Request, res: Response) => {
 	try {
+		const value = res.locals.value;
+		const result = await service.getAll(value);
+		return res
+			.status(200)
+			.json({ message: "Success get all products", data: result });
 	} catch (error) {
 		return HttpError.send(res, error);
 	}
@@ -18,6 +28,10 @@ const getAllProducts = async (_req: Request, res: Response) => {
 
 const getProduct = async (_req: Request, res: Response) => {
 	try {
+		const result = await service.getById(res.locals.value.id);
+		return res
+			.status(200)
+			.json({ message: "Success get product", data: result });
 	} catch (error) {
 		return HttpError.send(res, error);
 	}
@@ -25,6 +39,11 @@ const getProduct = async (_req: Request, res: Response) => {
 
 const updateProduct = async (_req: Request, res: Response) => {
 	try {
+		const value = res.locals.value;
+		const result = await service.update(value.id, value);
+		return res
+			.status(200)
+			.json({ message: "Success update product", data: result });
 	} catch (error) {
 		return HttpError.send(res, error);
 	}
@@ -32,6 +51,10 @@ const updateProduct = async (_req: Request, res: Response) => {
 
 const deleteProduct = async (_req: Request, res: Response) => {
 	try {
+		const result = await service.remove(res.locals.value.id);
+		return res
+			.status(200)
+			.json({ message: "Success delete product", data: result });
 	} catch (error) {
 		return HttpError.send(res, error);
 	}

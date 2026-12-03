@@ -42,7 +42,7 @@ const getById = async (id: string) => {
 
 const create = async (data: Record<string, unknown>) => {
 	const createdProduct = await Product.create({ ...data });
-	if (!createdProduct) throw new HttpError(400, "Product create fail");
+	if (!createdProduct) throw new HttpError(400, "Product failed");
 	return createdProduct.toObject();
 };
 

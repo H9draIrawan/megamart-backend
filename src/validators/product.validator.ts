@@ -20,6 +20,16 @@ const createSchema = Joi.object({
 	fk_user_id: Joi.string().required(),
 });
 
+const updateSchema = Joi.object({
+	id: Joi.string().required(),
+	name: Joi.string().trim().min(4).max(16).optional(),
+	description: Joi.string().trim().optional(),
+	category: Joi.string().trim().optional(),
+	stock: Joi.number().min(1).optional(),
+	price: Joi.number().min(0).optional(),
+	fk_user_id: Joi.string().required(),
+});
+
 export default {
 	filterSchema,
 	getSchema,

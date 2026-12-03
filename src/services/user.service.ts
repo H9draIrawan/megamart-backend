@@ -42,7 +42,7 @@ const getById = async (id: string) => {
 const create = async (data: Record<string, unknown>) => {
 	const password = bcrypt.hashSync(String(data.password), 10);
 	const createdUser = await User.create({ ...data, password });
-	if (!createdUser) throw new HttpError(400, "User create fail");
+	if (!createdUser) throw new HttpError(400, "User failed");
 	return createdUser.toObject();
 };
 

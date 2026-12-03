@@ -1,15 +1,21 @@
-import Order from "../models/product.model.js";
-import bcrypt from "bcrypt";
+import Order from "../models/order.model.js";
+import { HttpError } from "../utils/http-error.js";
+import { createPaymentGateway } from "../utils/payment-gateway.js";
 
-const getAll = async ({
-	filter,
-	page,
-	limit,
-}: {
-	filter: Record<string, unknown>;
-	page: number;
-	limit: number;
-}) => {
+const getAll = async (value: Record<string, unknown>) => {
+	const page: number = Number(value?.page ?? 1);
+	const limit: number = Number(value?.limit ?? 10);
+
+	const filter: Record<string, unknown> = {
+		$or: [
+			value.status && {
+				status: value.status,
+			},
+			value.startDate && { createAt: { $gte: value.startDate } },
+			value.endDate && { createAt: { $lte: value.endDate } },
+		].filter(Boolean),
+	};
+
 	const [orders, totalCount] = await Promise.all([
 		Order.find(filter)
 			.skip((page - 1) * limit)
@@ -31,32 +37,29 @@ const getById = async (id: string) => {
 	return Order.findById(id).exec();
 };
 
-const create = async (data: any) => {
-	const password = await bcrypt.hash(data.password, 10);
-	return Order.create({ ...data, password });
+const create = async (data: Record<string, unknown>) => {
+	const createdOrder = await Order.create({ ...data });
+	if (!createdOrder) throw new HttpError(400, "Order failed");
+
+	const payment = await createPaymentGateway(
+		createdOrder.transaction_details!,
+		createdOrder.item_details!.map((item) => item.toObject()),
+		createdOrder.customer_details!,
+	);
+
+	if (!payment) throw new HttpError(400, "Payment gateway failed");
+
+	return {
+		createdOrder,
+		payment,
+	};
 };
 
-const update = async (id: string, data: any) => {
-	const updateData = { ...data };
-
-	if (data.password) {
-		updateData.password = await bcrypt.hash(data.password, 10);
-	}
-
-	return Order.findByIdAndUpdate(id, updateData, {
-		new: true,
-		runValidators: true,
-	}).exec();
-};
-
-const remove = async (id: string) => {
-	return Order.findByIdAndDelete(id).exec();
-};
+const update = async (id: string, data: any) => {};
 
 export default {
 	getAll,
 	getById,
 	create,
 	update,
-	remove,
 };
