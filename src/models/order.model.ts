@@ -8,27 +8,21 @@ const schema = new mongoose.Schema(
 			default: randomUUID,
 		},
 		transaction_details: {
-			type: {
-				order_id: { type: String },
-				gross_amount: { type: Number },
+			order_id: { type: String },
+			gross_amount: { type: Number },
+		},
+		item_details: [
+			{
+				id: { type: String },
+				price: { type: Number },
+				quantity: { type: Number },
+				name: { type: String },
+				category: { type: String },
+				merchant_name: { type: String },
+				url: { type: String },
 			},
-		},
-		item_details: {
-			type: [
-				{
-					id: { type: String },
-					price: { type: Number },
-					quantity: { type: Number },
-					name: { type: String },
-					category: { type: String },
-					merchant_name: { type: String },
-					url: { type: String },
-				},
-			],
-		},
+		],
 		customer_details: {
-			first_name: { type: String },
-			last_name: { type: String },
 			email: { type: String },
 			phone: { type: String },
 			shipping_address: {
@@ -38,10 +32,12 @@ const schema = new mongoose.Schema(
 				country_code: { type: String },
 			},
 		},
-		status: {
-			type: String, //UNPAID, PENDING, DELIVERY, SUCCESS, CANCELED, EXPIRED
+		status: { type: String }, //UNPAID, PENDING, DELIVERY, SUCCESS, CANCELED, EXPIRED
+		fk_customer_id: {
+			type: mongoose.Schema.Types.String,
+			ref: "user",
 		},
-		fk_user_id: {
+		fk_merchant_id: {
 			type: mongoose.Schema.Types.String,
 			ref: "user",
 		},

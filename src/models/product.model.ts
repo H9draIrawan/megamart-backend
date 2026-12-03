@@ -12,22 +12,14 @@ const schema = new mongoose.Schema(
 			required: true,
 			unique: true,
 		},
-		description: {
-			type: String,
-		},
-		category: {
-			type: String,
-		},
+		description: { type: String },
+		category: { type: String },
 		stock: {
 			type: Number,
 			default: 1,
 		},
-		price: {
-			type: Number,
-		},
-		image: {
-			type: String,
-		},
+		price: { type: Number },
+		image: { type: String },
 		is_active: {
 			type: Boolean,
 			default: true,

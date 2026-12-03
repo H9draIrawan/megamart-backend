@@ -1,14 +1,14 @@
 import Joi from "joi";
 
 const filterSchema = Joi.object({
-	name: Joi.string().trim().allow("").optional(),
-	description: Joi.string().trim().allow("").optional(),
+	name: Joi.string().trim().optional(),
+	category: Joi.string().trim().optional(),
 	page: Joi.number().min(1).default(1),
 	limit: Joi.number().min(10).max(50).default(10),
 });
 
 const getSchema = Joi.object({
-	id: Joi.string().required(),
+	id: Joi.string().trim().required(),
 });
 
 const createSchema = Joi.object({
@@ -21,17 +21,24 @@ const createSchema = Joi.object({
 });
 
 const updateSchema = Joi.object({
-	id: Joi.string().required(),
+	id: Joi.string().trim().required(),
 	name: Joi.string().trim().min(4).max(16).optional(),
 	description: Joi.string().trim().optional(),
 	category: Joi.string().trim().optional(),
 	stock: Joi.number().min(1).optional(),
 	price: Joi.number().min(0).optional(),
-	fk_user_id: Joi.string().required(),
+	fk_user_id: Joi.string().trim().required(),
+});
+
+const deleteSchema = Joi.object({
+	id: Joi.string().trim().required(),
+	mode: Joi.string().trim().valid("soft", "hard").required(),
 });
 
 export default {
 	filterSchema,
 	getSchema,
 	createSchema,
+	updateSchema,
+	deleteSchema,
 };

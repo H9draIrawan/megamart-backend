@@ -11,8 +11,8 @@ const getAll = async (value: Record<string, unknown>) => {
 			value.status && {
 				status: value.status,
 			},
-			value.startDate && { createAt: { $gte: value.startDate } },
-			value.endDate && { createAt: { $lte: value.endDate } },
+			value.start_date && { createAt: { $gte: value.start_date } },
+			value.end_date && { createAt: { $lte: value.end_date } },
 		].filter(Boolean),
 	};
 

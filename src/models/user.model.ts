@@ -21,15 +21,12 @@ const schema = new mongoose.Schema(
 			type: String,
 			required: true,
 		},
-		address: {
-			type: String,
-		},
-		phone: {
-			type: String,
-		},
-		avatar: {
-			type: String,
-		},
+		phone: { type: String },
+		address: { type: String },
+		city: { type: String },
+		postal_code: { type: String },
+		country_code: { type: String },
+		avatar: { type: String },
 		role: {
 			type: String,
 			default: "customer", // customer, admin

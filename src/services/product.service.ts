@@ -11,8 +11,8 @@ const getAll = async (value: Record<string, unknown>) => {
 			value.name && {
 				name: { $regex: value?.name, $options: "i" },
 			},
-			value.description && {
-				description: { $regex: value?.description, $options: "i" },
+			value.category && {
+				category: value?.category,
 			},
 		].filter(Boolean),
 	};

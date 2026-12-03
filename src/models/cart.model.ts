@@ -7,14 +7,12 @@ const schema = new mongoose.Schema(
 			type: String,
 			default: randomUUID,
 		},
-		items: {
-			type: [
-				{
-					fk_product: { type: mongoose.Schema.Types.String, ref: "product" },
-					quantity: { type: Number, require: true },
-				},
-			],
-		},
+		items: [
+			{
+				fk_product: { type: mongoose.Schema.Types.String, ref: "product" },
+				quantity: { type: Number, require: true },
+			},
+		],
 		fk_user_id: {
 			type: mongoose.Schema.Types.String,
 			ref: "user",
