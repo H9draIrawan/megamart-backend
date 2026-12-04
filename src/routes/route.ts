@@ -12,6 +12,6 @@ route.use("/auth", auth);
 route.use("/users", middleware.authenticateMiddleware, user);
 route.use("/products", middleware.authenticateMiddleware, product);
 route.use("/carts", middleware.authenticateMiddleware, cart);
-route.use("/orders", middleware.authenticateMiddleware, order);
+route.use("/orders", order);
 
 export default route;

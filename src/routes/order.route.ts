@@ -6,15 +6,37 @@ import schema from "../validators/order.validator.js";
 
 const route = express.Router();
 
-route.get("/", validator(schema.filterSchema), controller.getAllOrders);
-route.get("/user/:user_id", validator(schema.findUserIdSchema));
-route.get("/:id", validator(schema.findIdSchema), controller.getOrder);
-route.post("/", validator(schema.createSchema), controller.createOrder);
+route.get(
+	"/",
+	middleware.authenticateMiddleware,
+	middleware.authorizeMiddleware("admin"),
+	validator(schema.filterSchema),
+	controller.getAllOrders,
+);
+route.get(
+	"/user/:user_id",
+	middleware.authenticateMiddleware,
+	validator(schema.findUserIdSchema),
+);
+route.get(
+	"/:id",
+	middleware.authenticateMiddleware,
+	middleware.authorizeMiddleware("admin"),
+	validator(schema.findIdSchema),
+	controller.getOrder,
+);
+route.post(
+	"/",
+	middleware.authenticateMiddleware,
+	validator(schema.createSchema),
+	controller.createOrder,
+);
 route.post(
 	"/payment-gateway",
 	middleware.midtransMiddleware,
+	validator(schema.notificationSchema),
 	controller.notificationOrder,
 );
-route.put("/:id", validator(schema.updateSchema), controller.updateOrder);
+route.patch("/:id", validator(schema.updateSchema), controller.updateOrder);
 
 export default route;

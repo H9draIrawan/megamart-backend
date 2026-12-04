@@ -32,7 +32,7 @@ const schema = new mongoose.Schema(
 				country_code: { type: String },
 			},
 		},
-		status: { type: String }, //UNPAID, PENDING, DELIVERY, SUCCESS, CANCELED, EXPIRED
+		status: { type: String }, //UNPAID, PAID, DELIVERY, SUCCESS, FAILED
 		fk_user_id: {
 			type: mongoose.Schema.Types.String,
 			ref: "user",
