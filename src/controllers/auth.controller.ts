@@ -39,9 +39,25 @@ const logout = async (req: Request, res: Response) => {
 	}
 };
 
-const resendOtp = async (req: Request, res: Response) => {};
+const resendOtp = async (req: Request, res: Response) => {
+	try {
+		const value = res.locals.value;
+		await service.resendOtp(value);
+		return res.status(200).send({ message: "Otp already send" });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
 
-const verifyOtp = async (req: Request, res: Response) => {};
+const verifyOtp = async (req: Request, res: Response) => {
+	try {
+		const value = res.locals.value;
+		await service.verifyOtp(value,);
+		return res.status(200).send({ message: "User already activate" });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
 
 export default {
 	register,

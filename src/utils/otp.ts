@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { redisClient } from "../config/redis.js";
 
 const OTP_LENGTH = 6;
-const DEFAULT_OTP_TTL_SECONDS = 180;
+const OTP_TTL_SECONDS = 180;
 
 const generateOtp = async () => {
 	const max = 10 ** OTP_LENGTH;
@@ -10,13 +10,9 @@ const generateOtp = async () => {
 	return String(num).padStart(OTP_LENGTH, "0");
 };
 
-const storeOtp = async (
-	key: string,
-	otp: string,
-	ttlSeconds = DEFAULT_OTP_TTL_SECONDS,
-) => {
+const storeOtp = async (key: string, otp: string) => {
 	await redisClient.set(key, otp, {
-		expiration: { type: "EX", value: ttlSeconds },
+		expiration: { type: "EX", value: OTP_TTL_SECONDS },
 	});
 	return otp;
 };

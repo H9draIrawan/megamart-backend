@@ -4,6 +4,8 @@ import { type JwtPayload } from "jsonwebtoken";
 import User from "../models/user.model.js";
 import cookie from "../utils/cookie.js";
 import { HttpError } from "../utils/http-error.js";
+import otp from "../utils/otp.js";
+import email from "../utils/email.js";
 
 const setCookie = async (
 	res: Response,
@@ -50,9 +52,34 @@ const login = async (data: Record<string, unknown>) => {
 	};
 };
 
+const resendOtp = async (data: Record<string, unknown>) => {
+	const user = await User.findOne({ email: String(data.email) }).exec();
+	if (!user) throw new HttpError(404, "User not found");
+
+	const generateOtp = await otp.generateOtp();
+	await otp.storeOtp(`otp:activate:${user.email}`, generateOtp);
+	await email.sendOtp(user.email, generateOtp);
+};
+
+const verifyOtp = async (data: Record<string, unknown>) => {
+	const user = await User.findOne({
+		email: String(data.email),
+		status: "pending",
+	}).exec();
+	if (!user) throw new HttpError(404, "User not found");
+
+	const verifyOtp = await otp.verifyOtp(
+		`otp:activate:${user.email}`,
+		String(data.otp),
+	);
+	if (!verifyOtp) throw new HttpError(400, "Otp invalid");
+};
+
 export default {
 	setCookie,
 	clearCookie,
 	register,
 	login,
+	resendOtp,
+	verifyOtp,
 };

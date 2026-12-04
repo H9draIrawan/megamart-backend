@@ -8,5 +8,15 @@ const route = express.Router();
 route.post("/register", validator(schema.registerSchema), controller.register);
 route.post("/login", validator(schema.loginSchema), controller.login);
 route.post("/logout", controller.logout);
+route.post(
+	"/resend-otp",
+	validator(schema.resendOtpSchema),
+	controller.resendOtp,
+);
+route.post(
+	"/verify-otp",
+	validator(schema.verifyOtpSchema),
+	controller.verifyOtp,
+);
 
 export default route;
