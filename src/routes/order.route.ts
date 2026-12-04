@@ -6,7 +6,8 @@ import schema from "../validators/order.validator.js";
 const route = express.Router();
 
 route.get("/", validator(schema.filterSchema), controller.getAllOrders);
-route.get("/:id", validator(schema.getSchema), controller.getOrder);
+route.get("/user/:user_id", validator(schema.findUserIdSchema));
+route.get("/:id", validator(schema.findIdSchema), controller.getOrder);
 route.post("/", validator(schema.createSchema), controller.createOrder);
 route.put(
 	"/payment-gateway",

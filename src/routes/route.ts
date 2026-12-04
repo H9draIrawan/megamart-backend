@@ -1,4 +1,5 @@
 import express from "express";
+import middleware from "../middlewares/auth.middleware.js";
 import auth from "./auth.route.js";
 import user from "./user.route.js";
 import product from "./product.route.js";
@@ -8,9 +9,26 @@ import order from "./order.route.js";
 const route = express.Router();
 
 route.use("/auth", auth);
-route.use("/users", user);
-route.use("/products", product);
-route.use("/carts", cart);
-route.use("/orders", order);
+route.use(
+	"/users",
+	// middleware.authenticateMiddleware,
+	// middleware.authorizeMiddleware("admin"),
+	user,
+);
+route.use(
+	"/products",
+	// middleware.authenticateMiddleware,
+	product,
+);
+route.use(
+	"/carts",
+	// middleware.authenticateMiddleware,
+	cart,
+);
+route.use(
+	"/orders",
+	// middleware.authenticateMiddleware,
+	order,
+);
 
 export default route;

@@ -37,6 +37,17 @@ const getProduct = async (_req: Request, res: Response) => {
 	}
 };
 
+const getProductByUser = async (_req: Request, res: Response) => {
+	try {
+		const result = await service.getByUser(res.locals.value.user_id);
+		return res
+			.status(200)
+			.json({ message: "Success get product", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
 const updateProduct = async (_req: Request, res: Response) => {
 	try {
 		const value = res.locals.value;
@@ -64,6 +75,7 @@ export default {
 	createProduct,
 	getAllProducts,
 	getProduct,
+	getProductByUser,
 	updateProduct,
 	deleteProduct,
 };

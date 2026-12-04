@@ -7,7 +7,7 @@ import schema from "../validators/user.validator.js";
 const route = express.Router();
 
 route.get("/", validator(schema.filterSchema), controller.getAllUsers);
-route.get("/:id", validator(schema.getSchema), controller.getUser);
+route.get("/:id", validator(schema.findIdSchema), controller.getUser);
 route.post(
 	"/",
 	validator(schema.createSchema),

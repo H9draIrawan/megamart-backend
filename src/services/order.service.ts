@@ -34,7 +34,15 @@ const getAll = async (value: Record<string, unknown>) => {
 };
 
 const getById = async (id: string) => {
-	return Order.findById(id).exec();
+	const order = await Order.findById(id).exec();
+	if (!order) throw new HttpError(404, "Order not found");
+	return order;
+};
+
+const getByUser = async (user_id: string) => {
+	const order = await Order.findOne({ fk_user_id: user_id }).exec();
+	if (!order) throw new HttpError(404, "Order not found");
+	return order;
 };
 
 const create = async (data: Record<string, unknown>) => {
@@ -60,6 +68,7 @@ const update = async (id: string, data: any) => {};
 export default {
 	getAll,
 	getById,
+	getByUser,
 	create,
 	update,
 };

@@ -7,7 +7,7 @@ const filterSchema = Joi.object({
 	limit: Joi.number().min(10).max(50).default(10),
 });
 
-const getSchema = Joi.object({
+const findIdSchema = Joi.object({
 	id: Joi.string().trim().required(),
 });
 
@@ -43,7 +43,7 @@ const deleteSchema = Joi.object({
 
 export default {
 	filterSchema,
-	getSchema,
+	findIdSchema,
 	createSchema,
 	updateSchema,
 	deleteSchema,

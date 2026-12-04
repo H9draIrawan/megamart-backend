@@ -1,5 +1,4 @@
 import Product from "../models/product.model.js";
-import bcrypt from "bcrypt";
 import { HttpError } from "../utils/http-error.js";
 
 const getAll = async (value: Record<string, unknown>) => {
@@ -37,7 +36,13 @@ const getAll = async (value: Record<string, unknown>) => {
 const getById = async (id: string) => {
 	const product = await Product.findById(id).exec();
 	if (!product) throw new HttpError(404, "Product not found");
-	return Product.findById(id).exec();
+	return product;
+};
+
+const getByUser = async (user_id: string) => {
+	const product = await Product.find({ fk_user_id: user_id }).exec();
+	if (!product) throw new HttpError(404, "Product not found");
+	return product;
 };
 
 const create = async (data: Record<string, unknown>) => {
@@ -74,6 +79,7 @@ const remove = async (id: string) => {
 export default {
 	getAll,
 	getById,
+	getByUser,
 	create,
 	update,
 	remove,

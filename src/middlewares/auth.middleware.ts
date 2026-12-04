@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { decodeCookie } from "../utils/cookie.js";
+import cookie from "../utils/cookie.js";
 
 const authenticateMiddleware = (
 	req: Request,
@@ -7,7 +7,7 @@ const authenticateMiddleware = (
 	next: NextFunction,
 ) => {
 	try {
-		const payload = decodeCookie(req);
+		const payload = cookie.decodeCookie(req);
 		const { sub, email, role } = payload;
 
 		res.locals.sub = sub;
@@ -31,4 +31,4 @@ const authorizeMiddleware = (allowedRoles: string) => {
 	};
 };
 
-export { authenticateMiddleware, authorizeMiddleware };
+export default { authenticateMiddleware, authorizeMiddleware };

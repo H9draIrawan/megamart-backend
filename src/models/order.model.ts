@@ -33,11 +33,7 @@ const schema = new mongoose.Schema(
 			},
 		},
 		status: { type: String }, //UNPAID, PENDING, DELIVERY, SUCCESS, CANCELED, EXPIRED
-		fk_customer_id: {
-			type: mongoose.Schema.Types.String,
-			ref: "user",
-		},
-		fk_merchant_id: {
+		fk_user_id: {
 			type: mongoose.Schema.Types.String,
 			ref: "user",
 		},
