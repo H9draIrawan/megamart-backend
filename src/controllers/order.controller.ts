@@ -51,8 +51,10 @@ const updateOrder = async (_req: Request, res: Response) => {
 	}
 };
 
-const notificationOrder = async (_req: Request, res: Response) => {
+const notificationOrder = async (req: Request, res: Response) => {
 	try {
+		console.log(req.body);
+		return res.status(200).json({ message: "Success updated order" });
 	} catch (error) {
 		return HttpError.send(res, error);
 	}

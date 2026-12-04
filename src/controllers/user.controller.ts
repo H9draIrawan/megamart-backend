@@ -47,6 +47,20 @@ const updateUser = async (_req: Request, res: Response) => {
 	}
 };
 
+const updateUserAvatar = async (req: Request, res: Response) => {
+	try {
+		const result = await service.updateAvatar(
+			res.locals.value.id,
+			req.file?.filename!,
+		);
+		return res
+			.status(200)
+			.json({ message: "Success update user", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
 const deleteUser = async (_req: Request, res: Response) => {
 	try {
 		const value = res.locals.value;
@@ -59,4 +73,11 @@ const deleteUser = async (_req: Request, res: Response) => {
 	}
 };
 
-export default { createUser, getAllUsers, getUser, updateUser, deleteUser };
+export default {
+	createUser,
+	getAllUsers,
+	getUser,
+	updateUser,
+	updateUserAvatar,
+	deleteUser,
+};

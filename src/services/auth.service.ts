@@ -73,6 +73,7 @@ const verifyOtp = async (data: Record<string, unknown>) => {
 		String(data.otp),
 	);
 	if (!verifyOtp) throw new HttpError(400, "Otp invalid");
+	await User.findByIdAndUpdate(user._id, { status: "active" });
 };
 
 export default {

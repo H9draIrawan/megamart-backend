@@ -73,6 +73,27 @@ const update = async (id: string, data: Record<string, unknown>) => {
 	return updatedUser;
 };
 
+const updateAvatar = async (id: string, filename: string) => {
+	const updatedUser = await User.findByIdAndUpdate(
+		id,
+		{
+			avatar: `/uploads/avatar/${filename}`,
+		},
+		{
+			new: true,
+			runValidators: true,
+		},
+	)
+		.select("-password")
+		.exec();
+
+	if (!updatedUser) {
+		throw new HttpError(404, "User not found");
+	}
+
+	return updatedUser;
+};
+
 const remove = async (id: string, mode: string) => {
 	if (mode === "soft") {
 		const deleteUser = await User.findOneAndUpdate(
@@ -116,5 +137,6 @@ export default {
 	getById,
 	create,
 	update,
+	updateAvatar,
 	remove,
 };
