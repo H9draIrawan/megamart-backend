@@ -26,14 +26,29 @@ route.post(
 	upload.single("avatar"),
 	controller.createUser,
 );
-
-route.put("/:id", validator(schema.updateSchema), controller.updateUser);
+route.put(
+	"/:id",
+	middleware.authorizeMiddleware("admin"),
+	validator(schema.updateSchema),
+	controller.updateUser,
+);
 route.patch(
 	"/avatar/:id",
+	middleware.authorizeMiddleware("admin"),
 	upload.single("avatar"),
 	validator(schema.updateSchema),
 	controller.updateUserAvatar,
 );
-route.delete("/:id", validator(schema.deleteSchema), controller.deleteUser);
+route.delete(
+	"/:id",
+	middleware.authorizeMiddleware("admin"),
+	validator(schema.deleteSchema),
+	controller.deleteUser,
+);
+
+route.get("/me", controller.getUserByMe);
+route.put("/me", controller.updateUserByMe);
+route.patch("/me/avatar", controller.updateUserAvatarByMe);
+route.delete("/me", controller.deleteUserByMe);
 
 export default route;

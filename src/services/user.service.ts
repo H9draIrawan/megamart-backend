@@ -94,7 +94,7 @@ const updateAvatar = async (id: string, filename: string) => {
 	return updatedUser;
 };
 
-const remove = async (id: string, mode: string) => {
+const remove = async (id: string, mode: string = "soft") => {
 	if (mode === "soft") {
 		const deleteUser = await User.findOneAndUpdate(
 			{ _id: id, status: { $ne: "deleted" } },

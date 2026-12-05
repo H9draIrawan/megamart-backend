@@ -73,6 +73,51 @@ const deleteUser = async (_req: Request, res: Response) => {
 	}
 };
 
+const getUserByMe = async (_req: Request, res: Response) => {
+	try {
+		const result = await service.getById(res.locals.sub);
+		return res.status(200).json({ message: "Success get user", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
+const updateUserByMe = async (req: Request, res: Response) => {
+	try {
+		const result = await service.update(res.locals.sub, req.body);
+		return res
+			.status(200)
+			.json({ message: "Success update user", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
+const updateUserAvatarByMe = async (req: Request, res: Response) => {
+	try {
+		const result = await service.updateAvatar(
+			res.locals.sub,
+			req.file?.filename!,
+		);
+		return res
+			.status(200)
+			.json({ message: "Success update user", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
+const deleteUserByMe = async (req: Request, res: Response) => {
+	try {
+		const result = await service.remove(res.locals.sub);
+		return res
+			.status(200)
+			.json({ message: "Success delete user", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
 export default {
 	createUser,
 	getAllUsers,
@@ -80,4 +125,8 @@ export default {
 	updateUser,
 	updateUserAvatar,
 	deleteUser,
+	getUserByMe,
+	updateUserByMe,
+	updateUserAvatarByMe,
+	deleteUserByMe,
 };

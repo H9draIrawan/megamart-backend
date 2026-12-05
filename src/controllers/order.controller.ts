@@ -56,13 +56,10 @@ const updateOrder = async (_req: Request, res: Response) => {
 	}
 };
 
-const notificationOrder = async (req: Request, res: Response) => {
+const getOrderByMe = async (req: Request, res: Response) => {
 	try {
-		const value = res.locals.value;
-		const result = await service.notificationMidtrans(value);
-		return res
-			.status(200)
-			.json({ message: "Success notification order", data: result });
+		const result = await service.getByUser(res.locals.sub);
+		return res.status(200).json({ message: "Success get order", data: result });
 	} catch (error) {
 		return HttpError.send(res, error);
 	}
@@ -74,5 +71,5 @@ export default {
 	getOrder,
 	getOrderByUser,
 	updateOrder,
-	notificationOrder,
+	getOrderByMe,
 };
