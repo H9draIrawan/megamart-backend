@@ -47,8 +47,6 @@ const createSchema = Joi.object({
 		}),
 	}).required(),
 	status: Joi.string().trim().required(),
-	fk_customer_id: Joi.string().required(),
-	fk_merchant_id: Joi.string().required(),
 });
 
 const updateSchema = Joi.object({

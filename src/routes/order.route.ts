@@ -6,6 +6,8 @@ import schema from "../validators/order.validator.js";
 
 const route = express.Router();
 
+route.get("/me", controller.getOrderByMe);
+
 route.get(
 	"/",
 	middleware.authorizeMiddleware("admin"),
@@ -21,7 +23,5 @@ route.get(
 );
 route.post("/", validator(schema.createSchema), controller.createOrder);
 route.patch("/:id", validator(schema.updateSchema), controller.updateOrder);
-
-route.get("/me", controller.getOrderByMe)
 
 export default route;

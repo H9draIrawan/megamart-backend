@@ -30,18 +30,23 @@ const fileFilter = (
 	file: UploadFile,
 	cb: FileFilterCallback,
 ) => {
-	const allowedExtensions = new Set([".jpeg", ".jpg", ".png", ".webp"]);
-	const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-	const extName = allowedExtensions.has(
-		path.extname(file.originalname).toLowerCase(),
-	);
-	const mimeType = allowedMimeTypes.has(file.mimetype);
+	const mimeTypeByExtension: Record<string, string> = {
+		".jpeg": "image/jpeg",
+		".jpg": "image/jpeg",
+		".png": "image/png",
+		".webp": "image/webp",
+	};
+	const extension = path.extname(file.originalname).toLowerCase();
+	const isValidField = ["avatar", "product"].includes(file.fieldname);
+	const isValidImage = mimeTypeByExtension[extension] === file.mimetype;
 
-	if (extName && mimeType) {
-		return cb(null, true);
-	} else {
-		cb(new Error("Only file image (JPG, PNG, WEBP) is allowed!"));
+	if (!isValidField) {
+		return cb(new Error("Field upload not valid"));
 	}
+	if (!isValidImage) {
+		return cb(new Error("Only valid JPG, PNG, or WEBP images are allowed!"));
+	}
+	return cb(null, true);
 };
 
 const upload = multer({

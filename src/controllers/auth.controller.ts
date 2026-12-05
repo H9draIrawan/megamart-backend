@@ -20,7 +20,7 @@ const login = async (req: Request, res: Response) => {
 		const { sub, email, role } = await service.login(value);
 		await service.setCookie(
 			res,
-			{ userId: sub, email: email, role: role },
+			{ sub: sub, email: email, role: role },
 			value.rememberMe,
 		);
 
@@ -52,7 +52,7 @@ const resendOtp = async (req: Request, res: Response) => {
 const verifyOtp = async (req: Request, res: Response) => {
 	try {
 		const value = res.locals.value;
-		await service.verifyOtp(value,);
+		await service.verifyOtp(value);
 		return res.status(200).send({ message: "User already activate" });
 	} catch (error) {
 		return HttpError.send(res, error);

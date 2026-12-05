@@ -2,9 +2,9 @@ import type { Request, Response } from "express";
 import service from "../services/product.service.js";
 import { HttpError } from "../utils/http-error.js";
 
-const createProduct = async (_req: Request, res: Response) => {
+const createProduct = async (req: Request, res: Response) => {
 	try {
-		const value = res.locals.value;
+		const value = { ...res.locals.value, image: req.file?.filename };
 		const result = await service.create(value);
 		return res
 			.status(201)

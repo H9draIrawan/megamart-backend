@@ -21,7 +21,6 @@ const createSchema = Joi.object({
 	category: Joi.string().trim().required(),
 	stock: Joi.number().min(1).required(),
 	price: Joi.number().min(0).required(),
-	fk_user_id: Joi.string().required(),
 });
 
 const updateSchema = Joi.object({
@@ -31,7 +30,6 @@ const updateSchema = Joi.object({
 	category: Joi.string().trim().optional(),
 	stock: Joi.number().min(1).optional(),
 	price: Joi.number().min(0).optional(),
-	fk_user_id: Joi.string().trim().required(),
 });
 
 const deleteSchema = Joi.object({

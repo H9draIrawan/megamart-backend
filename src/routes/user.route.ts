@@ -7,6 +7,11 @@ import middleware from "../middlewares/auth.middleware.js";
 
 const route = express.Router();
 
+route.get("/me", controller.getUserByMe);
+route.put("/me", controller.updateUserByMe);
+route.patch("/me/avatar", controller.updateUserAvatarByMe);
+route.delete("/me", controller.deleteUserByMe);
+
 route.get(
 	"/",
 	middleware.authorizeMiddleware("admin"),
@@ -45,10 +50,5 @@ route.delete(
 	validator(schema.deleteSchema),
 	controller.deleteUser,
 );
-
-route.get("/me", controller.getUserByMe);
-route.put("/me", controller.updateUserByMe);
-route.patch("/me/avatar", controller.updateUserAvatarByMe);
-route.delete("/me", controller.deleteUserByMe);
 
 export default route;

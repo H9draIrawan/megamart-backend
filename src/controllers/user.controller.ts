@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import service from "../services/user.service.js";
 import { HttpError } from "../utils/http-error.js";
+import { rmSync } from "fs";
 
 const createUser = async (req: Request, res: Response) => {
 	try {
