@@ -9,7 +9,7 @@ const schema = new mongoose.Schema(
 		},
 		items: [
 			{
-				fk_product: { type: mongoose.Schema.Types.String, ref: "product" },
+				fk_product_id: { type: mongoose.Schema.Types.String, ref: "product" },
 				quantity: { type: Number, require: true },
 			},
 		],
