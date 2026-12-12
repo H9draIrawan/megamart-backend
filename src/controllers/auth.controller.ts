@@ -52,8 +52,28 @@ const resendOtp = async (req: Request, res: Response) => {
 const verifyOtp = async (req: Request, res: Response) => {
 	try {
 		const value = res.locals.value;
-		await service.verifyOtp(value);
-		return res.status(200).send({ message: "User already activate" });
+		const result = await service.verifyOtp(value);
+		return res.status(200).json({ message: "Otp verified", data: result });
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
+const activationUser = async (req: Request, res: Response) => {
+	try {
+		const value = res.locals.value;
+		const result = await service.activationUser(value);
+		return res.status(200).json(result);
+	} catch (error) {
+		return HttpError.send(res, error);
+	}
+};
+
+const changePassword = async (req: Request, res: Response) => {
+	try {
+		const value = res.locals.value;
+		await service.changePassword(value);
+		return res.status(200).send({ message: "Password changed successfully" });
 	} catch (error) {
 		return HttpError.send(res, error);
 	}
@@ -65,4 +85,6 @@ export default {
 	logout,
 	resendOtp,
 	verifyOtp,
+	activationUser,
+	changePassword,
 };

@@ -19,6 +19,7 @@ const schema = new mongoose.Schema(
 			default: 1,
 		},
 		price: { type: Number },
+		discount: { type: Number },
 		image: { type: String },
 		is_active: {
 			type: Boolean,

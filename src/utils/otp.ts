@@ -4,27 +4,31 @@ import { redisClient } from "../config/redis.js";
 const OTP_LENGTH = 6;
 const OTP_TTL_SECONDS = 180;
 
-const generateOtp = async () => {
-	const max = 10 ** OTP_LENGTH;
-	const num = randomInt(0, max);
-	return String(num).padStart(OTP_LENGTH, "0");
+type OtpData = {
+	email: string;
+	purpose: string;
 };
 
-const storeOtp = async (key: string, otp: string) => {
-	await redisClient.set(key, otp, {
+const generateOtp = () =>
+	String(randomInt(0, 10 ** OTP_LENGTH)).padStart(OTP_LENGTH, "0");
+
+const storeOtp = async (otp: string, data: OtpData): Promise<boolean> => {
+	const result = await redisClient.set(`otp:${otp}`, JSON.stringify(data), {
 		expiration: { type: "EX", value: OTP_TTL_SECONDS },
+		condition: "NX",
 	});
-	return otp;
+	return result === "OK";
 };
 
-const verifyOtp = async (key: string, otp: string) => {
-	const storedOtp = await redisClient.get(key);
-	if (storedOtp === null || storedOtp !== otp) {
-		return false;
-	}
+const verifyOtp = async (otp: string): Promise<OtpData | null> => {
+	const raw = await redisClient.getDel(`otp:${otp}`);
+	if (!raw) return null;
 
-	await redisClient.del(key);
-	return true;
+	try {
+		return JSON.parse(raw) as OtpData;
+	} catch {
+		return null;
+	}
 };
 
 export default {

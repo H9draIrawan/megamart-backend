@@ -13,7 +13,6 @@
   - [Konfigurasi](#konfigurasi)
   - [Struktur Proyek](#struktur-proyek)
   - [API](#api)
-  - [Pengujian](#pengujian)
   - [Deployment](#deployment)
 
 ## Tentang Proyek
@@ -109,20 +108,28 @@ Sesuaikan struktur di atas dengan repository.
 
 Base URL: `http://localhost:[PORT]`
 
-| Method     | Endpoint  | Deskripsi                     | Autentikasi |
-| ---------- | --------- | ----------------------------- | ----------- |
-| `GET`      | `/health` | Pemeriksaan kesehatan layanan | Tidak       |
-| `[METHOD]` | `[PATH]`  | [Deskripsi endpoint]          | [Ya/Tidak]  |
-
-Jelaskan skema penting dan cara menyiapkan database lokal.
-
-## Pengujian
-
-```bash
-[PERINTAH_TEST]
-```
-
-Tambahkan informasi tentang jenis pengujian dan cara menjalankannya.
+| Method   | Endpoint          | Deskripsi                              |
+| -------- | ----------------- | -------------------------------------- |
+| `POST`   | `/auth/register`  | Registrasi akun pengguna               |
+| `POST`   | `/auth/login`     | Login pengguna                         |
+| `POST`   | `/auth/logout`    | Logout pengguna                        |
+| `GET`    | `/users`          | Mendapatkan daftar pengguna            |
+| `GET`    | `/users/:id`      | Mendapatkan detail pengguna            |
+| `PATCH`  | `/users/:id`      | Memperbarui data pengguna              |
+| `DELETE` | `/users/:id`      | Menghapus pengguna                     |
+| `GET`    | `/products`       | Mendapatkan daftar produk              |
+| `GET`    | `/products/:id`   | Mendapatkan detail produk              |
+| `POST`   | `/products`       | Menambahkan produk                     |
+| `PATCH`  | `/products/:id`   | Memperbarui produk                     |
+| `DELETE` | `/products/:id`   | Menghapus produk                       |
+| `GET`    | `/cart`           | Mendapatkan isi keranjang pengguna     |
+| `POST`   | `/cart/items`     | Menambahkan produk ke keranjang        |
+| `PATCH`  | `/cart/items/:id` | Memperbarui jumlah produk di keranjang |
+| `DELETE` | `/cart/items/:id` | Menghapus produk dari keranjang        |
+| `GET`    | `/orders`         | Mendapatkan daftar pesanan pengguna    |
+| `GET`    | `/orders/:id`     | Mendapatkan detail pesanan             |
+| `POST`   | `/orders`         | Membuat pesanan                        |
+| `POST`   | `/payments`       | Membuat transaksi pembayaran Midtrans  |
 
 ## Deployment
 

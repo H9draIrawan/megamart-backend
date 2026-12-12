@@ -13,10 +13,20 @@ route.post(
 	validator(schema.resendOtpSchema),
 	controller.resendOtp,
 );
+route.put(
+	"/activate",
+	validator(schema.verifyOtpSchema),
+	controller.activationUser,
+);
 route.post(
-	"/verify-otp",
+	"/password/verify",
 	validator(schema.verifyOtpSchema),
 	controller.verifyOtp,
+);
+route.put(
+	"/password",
+	validator(schema.changePasswordSchema),
+	controller.changePassword,
 );
 
 export default route;

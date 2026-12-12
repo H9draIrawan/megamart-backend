@@ -6,6 +6,7 @@ import cookie from "../utils/cookie.js";
 import { HttpError } from "../utils/http-error.js";
 import otp from "../utils/otp.js";
 import email from "../utils/email.js";
+import changeToken from "../utils/change-token.js";
 
 const setCookie = async (
 	res: Response,
@@ -56,24 +57,67 @@ const resendOtp = async (data: Record<string, unknown>) => {
 	const user = await User.findOne({ email: String(data.email) }).exec();
 	if (!user) throw new HttpError(404, "User not found");
 
-	const generateOtp = await otp.generateOtp();
-	await otp.storeOtp(`otp:activate:${user.email}`, generateOtp);
-	await email.sendOtp(user.email, generateOtp);
+	const generatedOtp = otp.generateOtp();
+	const stored = await otp.storeOtp(generatedOtp, {
+		email: user.email,
+		purpose: String(data.purpose),
+	});
+
+	if (!stored) {
+		throw new HttpError(503, "Unable to generate OTP");
+	}
+
+	await email.sendOtp(user.email, generatedOtp);
+};
+
+const activationUser = async (data: Record<string, unknown>) => {
+	const otpData = await otp.verifyOtp(String(data.otp));
+	if (!otpData) throw new HttpError(400, "Otp invalid");
+	if (!["activate", "activation"].includes(otpData.purpose.toLowerCase())) {
+		throw new HttpError(400, "Otp purpose invalid");
+	}
+
+	const user = await User.findOne({ email: otpData.email }).exec();
+	if (!user) {
+		throw new HttpError(404, "User not found");
+	}
+
+	if (user.status === "active") {
+		return { message: "Account already active", email: user.email };
+	}
+
+	await User.findByIdAndUpdate(user._id, { status: "active" }).exec();
+
+	return {
+		message: "Account activated successfully",
+		email: user.email,
+	};
 };
 
 const verifyOtp = async (data: Record<string, unknown>) => {
-	const user = await User.findOne({
-		email: String(data.email),
-		status: "pending",
-	}).exec();
-	if (!user) throw new HttpError(404, "User not found");
+	const otpData = await otp.verifyOtp(String(data.otp));
+	if (!otpData) throw new HttpError(400, "Otp invalid");
+	if (otpData.purpose.toLowerCase() !== "password") {
+		throw new HttpError(400, "Otp purpose invalid");
+	}
 
-	const verifyOtp = await otp.verifyOtp(
-		`otp:activate:${user.email}`,
-		String(data.otp),
-	);
-	if (!verifyOtp) throw new HttpError(400, "Otp invalid");
-	await User.findByIdAndUpdate(user._id, { status: "active" });
+	const user = await User.findOne({ email: otpData.email }).exec();
+	if (!user) {
+		throw new HttpError(404, "User not found");
+	}
+
+	return {
+		changeToken: await changeToken.createChangeToken(String(user._id)),
+	};
+};
+
+const changePassword = async (data: Record<string, unknown>) => {
+	const userId = await changeToken.consumeChangeToken(String(data.changeToken));
+	if (!userId) throw new HttpError(400, "Change token invalid or expired");
+
+	const password = bcrypt.hashSync(String(data.password), 10);
+	const user = await User.findByIdAndUpdate(userId, { password }).exec();
+	if (!user) throw new HttpError(404, "User not found");
 };
 
 export default {
@@ -82,5 +126,7 @@ export default {
 	register,
 	login,
 	resendOtp,
+	activationUser,
 	verifyOtp,
+	changePassword,
 };

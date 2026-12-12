@@ -14,11 +14,16 @@ const loginSchema = Joi.object({
 
 const resendOtpSchema = Joi.object({
 	email: Joi.string().trim().email().required(),
+	purpose: Joi.string().trim().required(),
 });
 
 const verifyOtpSchema = Joi.object({
-	email: Joi.string().trim().email().required(),
 	otp: Joi.string().trim().required(),
+});
+
+const changePasswordSchema = Joi.object({
+	changeToken: Joi.string().trim().required(),
+	password: Joi.string().min(8).required(),
 });
 
 export default {
@@ -26,4 +31,5 @@ export default {
 	loginSchema,
 	resendOtpSchema,
 	verifyOtpSchema,
+	changePasswordSchema,
 };
