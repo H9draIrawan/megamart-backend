@@ -13,18 +13,18 @@ route.post(
 	validator(schema.resendOtpSchema),
 	controller.resendOtp,
 );
-route.put(
+route.post(
 	"/activate",
 	validator(schema.verifyOtpSchema),
 	controller.activationUser,
 );
 route.post(
-	"/password/verify",
+	"/password/verify-otp",
 	validator(schema.verifyOtpSchema),
 	controller.verifyOtp,
 );
-route.put(
-	"/password",
+route.post(
+	"/password/change-password",
 	validator(schema.changePasswordSchema),
 	controller.changePassword,
 );

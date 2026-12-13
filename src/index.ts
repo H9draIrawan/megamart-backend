@@ -35,3 +35,8 @@ async function startServer(): Promise<void> {
 		console.log(`[Server] Running at http://localhost:${port}`);
 	});
 }
+
+startServer().catch((error: unknown) => {
+	console.error("[Server] Startup failed", error);
+	process.exitCode = 1;
+});

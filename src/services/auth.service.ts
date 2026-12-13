@@ -4,7 +4,7 @@ import { type JwtPayload } from "jsonwebtoken";
 import User from "../models/user.model.js";
 import cookie from "../utils/cookie.js";
 import { HttpError } from "../utils/http-error.js";
-import otp from "../utils/otp.js";
+import otp from "../utils/one-time-password.js";
 import email from "../utils/email.js";
 import changeToken from "../utils/change-token.js";
 
@@ -28,6 +28,12 @@ const clearCookie = async (res: Response) => {
 };
 
 const register = async (data: Record<string, unknown>) => {
+	const existingUser = await User.findOne({
+		$or: [{ username: String(data.username) }, { email: String(data.email) }],
+	});
+
+	if (existingUser) throw new HttpError(400, "User already exist");
+
 	const password = bcrypt.hashSync(String(data.password), 10);
 	const createdUser = await User.create({ ...data, password });
 	if (!createdUser) throw new HttpError(400, "User failed");
@@ -39,12 +45,12 @@ const login = async (data: Record<string, unknown>) => {
 	if (!user) throw new HttpError(404, "User not found");
 
 	const hashing = bcrypt.compareSync(String(data.password), user.password);
-	if (!hashing) throw new HttpError(400, "Password not match");
+	if (!hashing) throw new HttpError(401, "Password not match");
 
-	if (user.status === "pending") throw new HttpError(400, "User not active");
+	if (user.status === "pending") throw new HttpError(403, "User not active");
 	if (user.status === "suspended")
-		throw new HttpError(400, "User is suspended");
-	if (user.status === "deleted") throw new HttpError(400, "User deleted");
+		throw new HttpError(403, "User is suspended");
+	if (user.status === "deleted") throw new HttpError(410, "User deleted");
 
 	return {
 		sub: user._id,
@@ -73,11 +79,10 @@ const resendOtp = async (data: Record<string, unknown>) => {
 const activationUser = async (data: Record<string, unknown>) => {
 	const otpData = await otp.verifyOtp(String(data.otp));
 	if (!otpData) throw new HttpError(400, "Otp invalid");
-	if (!["activate", "activation"].includes(otpData.purpose.toLowerCase())) {
+	if (String(otpData.purpose) !== "activate-user")
 		throw new HttpError(400, "Otp purpose invalid");
-	}
 
-	const user = await User.findOne({ email: otpData.email }).exec();
+	const user = await User.findOne({ email: String(otpData.email) }).exec();
 	if (!user) {
 		throw new HttpError(404, "User not found");
 	}
@@ -97,11 +102,10 @@ const activationUser = async (data: Record<string, unknown>) => {
 const verifyOtp = async (data: Record<string, unknown>) => {
 	const otpData = await otp.verifyOtp(String(data.otp));
 	if (!otpData) throw new HttpError(400, "Otp invalid");
-	if (otpData.purpose.toLowerCase() !== "password") {
+	if (String(otpData.purpose) !== "change-password")
 		throw new HttpError(400, "Otp purpose invalid");
-	}
 
-	const user = await User.findOne({ email: otpData.email }).exec();
+	const user = await User.findOne({ email: String(otpData.email) }).exec();
 	if (!user) {
 		throw new HttpError(404, "User not found");
 	}
