@@ -76,43 +76,28 @@ const resendOtp = async (data: Record<string, unknown>) => {
 	await email.sendOtp(user.email, generatedOtp);
 };
 
-const activationUser = async (data: Record<string, unknown>) => {
-	const otpData = await otp.verifyOtp(String(data.otp));
-	if (!otpData) throw new HttpError(400, "Otp invalid");
-	if (String(otpData.purpose) !== "activate-user")
-		throw new HttpError(400, "Otp purpose invalid");
-
-	const user = await User.findOne({ email: String(otpData.email) }).exec();
-	if (!user) {
-		throw new HttpError(404, "User not found");
-	}
-
-	if (user.status === "active") {
-		return { message: "Account already active", email: user.email };
-	}
-
-	await User.findByIdAndUpdate(user._id, { status: "active" }).exec();
-
-	return {
-		message: "Account activated successfully",
-		email: user.email,
-	};
-};
-
 const verifyOtp = async (data: Record<string, unknown>) => {
 	const otpData = await otp.verifyOtp(String(data.otp));
 	if (!otpData) throw new HttpError(400, "Otp invalid");
-	if (String(otpData.purpose) !== "change-password")
-		throw new HttpError(400, "Otp purpose invalid");
 
 	const user = await User.findOne({ email: String(otpData.email) }).exec();
-	if (!user) {
-		throw new HttpError(404, "User not found");
-	}
+	if (!user) throw new HttpError(404, "User not found");
 
-	return {
-		changeToken: await changeToken.createChangeToken(String(user._id)),
-	};
+	if (String(otpData.purpose) === "activate-user") {
+		if (user.status === "active") {
+			return { message: "User already active", email: user.email };
+		}
+
+		await User.findByIdAndUpdate(user._id, { status: "active" }).exec();
+
+		return { email: user.email };
+	} else if (String(otpData.purpose) === "change-password") {
+		return {
+			changeToken: await changeToken.createChangeToken(String(user._id)),
+		};
+	} else {
+		throw new HttpError(400, "Otp purpose invalid");
+	}
 };
 
 const changePassword = async (data: Record<string, unknown>) => {
@@ -130,7 +115,6 @@ export default {
 	register,
 	login,
 	resendOtp,
-	activationUser,
 	verifyOtp,
-	changePassword,
+	changePassword
 };

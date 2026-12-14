@@ -59,16 +59,6 @@ const verifyOtp = async (req: Request, res: Response) => {
 	}
 };
 
-const activationUser = async (req: Request, res: Response) => {
-	try {
-		const value = res.locals.value;
-		const result = await service.activationUser(value);
-		return res.status(200).json(result);
-	} catch (error) {
-		return HttpError.send(res, error);
-	}
-};
-
 const changePassword = async (req: Request, res: Response) => {
 	try {
 		const value = res.locals.value;
@@ -85,6 +75,5 @@ export default {
 	logout,
 	resendOtp,
 	verifyOtp,
-	activationUser,
-	changePassword,
+	changePassword
 };

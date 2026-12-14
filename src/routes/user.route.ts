@@ -7,11 +7,13 @@ import middleware from "../middlewares/auth.middleware.js";
 
 const route = express.Router();
 
+//? user me
 route.get("/me", controller.getUserByMe);
 route.put("/me", controller.updateUserByMe);
 route.patch("/me/avatar", controller.updateUserAvatarByMe);
 route.delete("/me", controller.deleteUserByMe);
 
+//* user admin
 route.get(
 	"/",
 	middleware.authorizeMiddleware("admin"),

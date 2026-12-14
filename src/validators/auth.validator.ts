@@ -22,8 +22,9 @@ const verifyOtpSchema = Joi.object({
 });
 
 const changePasswordSchema = Joi.object({
-	changeToken: Joi.string().trim().required(),
 	password: Joi.string().min(8).required(),
+	confirmPassword: Joi.string().min(8).valid(Joi.ref("password")).required(),
+	changeToken: Joi.string().trim().required(),
 });
 
 export default {

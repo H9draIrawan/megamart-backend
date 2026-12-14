@@ -14,17 +14,12 @@ route.post(
 	controller.resendOtp,
 );
 route.post(
-	"/activate",
-	validator(schema.verifyOtpSchema),
-	controller.activationUser,
-);
-route.post(
-	"/password/verify-otp",
+	"/verify-otp",
 	validator(schema.verifyOtpSchema),
 	controller.verifyOtp,
 );
 route.post(
-	"/password/change-password",
+	"/change-password",
 	validator(schema.changePasswordSchema),
 	controller.changePassword,
 );
